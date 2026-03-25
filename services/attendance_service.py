@@ -6,7 +6,12 @@ def get_participants_by_training(training_id):
     cursor = conn.cursor()
 
     cursor.execute("""
-        SELECT p.id, p.first_name_fr, p.last_name_fr
+        SELECT 
+            p.id,
+            p.first_name_fr,
+            p.last_name_fr,
+            p.first_name_ar,
+            p.last_name_ar
         FROM participants p
         JOIN attendance a ON p.id = a.participant_id
         WHERE a.training_id = ?

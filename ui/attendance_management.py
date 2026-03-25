@@ -5,7 +5,7 @@ from services.attendance_service import get_participants_by_training, save_atten
 from utils.texts_fr import *
 from datetime import date
 from services.pdf_service import generate_attendance_pdf
-
+from services.certificate_service import generate_certificate
 
 class AttendanceManagement:
     def __init__(self, root):
@@ -61,6 +61,15 @@ class AttendanceManagement:
             command=self.generate_pdf
         ).pack(pady=5)
 
+
+        tk.Button(
+            self.window,
+            text="Générer certificats",
+            bg="#ff8c00",
+            fg="white",
+            command=self.generate_certificates
+        ).pack(pady=5)
+
         self.load_participants(titles[0])
 
     def load_participants(self, selected_title):
@@ -98,6 +107,20 @@ class AttendanceManagement:
 
         messagebox.showinfo("Succès", f"PDF généré :\n{file_path}")
     
+    
+    def generate_certificates(self):
+        participants = get_participants_by_training(self.current_training_id)
+
+        for p in participants:
+            generate_certificate(
+                p,
+                self.selected_training.get(),
+                self.selected_date.get()
+            )
+
+        messagebox.showinfo("Succès", "Certificats générés.")
+
+
     def save(self):
         for pid, var in self.check_vars.items():
             save_attendance(
