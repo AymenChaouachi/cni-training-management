@@ -6,6 +6,7 @@ from ui.attendance_management import AttendanceManagement
 
 from ui.attendance_management import AttendanceManagement
 from ui.dashboard import Dashboard
+from ui.satisfaction_form import SatisfactionForm
 
 class MainWindow:
     def __init__(self):
@@ -29,8 +30,11 @@ class MainWindow:
             command=lambda: self.open_attendance()
         ).pack(fill="x", padx=40, pady=5)
 
-        tk.Button(self.root, text=BTN_SATISFACTION)\
-            .pack(fill="x", padx=40, pady=5)
+        tk.Button(
+            self.root,
+            text=BTN_SATISFACTION,
+            command=lambda: SatisfactionForm(self.root)
+        ).pack(fill="x", padx=40, pady=5)
 
         tk.Button(
             self.root,
