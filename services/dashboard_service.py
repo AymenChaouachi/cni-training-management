@@ -33,3 +33,22 @@ def get_attendance_stats(training_id, date):
     conn.close()
 
     return result if result else (0, 0)
+
+def get_satisfaction_averages(training_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT 
+            AVG(environment),
+            AVG(trainer),
+            AVG(objectives),
+            AVG(services)
+        FROM satisfaction
+        WHERE training_id = ?
+    """, (training_id,))
+
+    result = cursor.fetchone()
+    conn.close()
+
+    return result if result else (0, 0, 0, 0)

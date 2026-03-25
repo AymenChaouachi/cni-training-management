@@ -4,6 +4,9 @@ import matplotlib.pyplot as plt
 from services.dashboard_service import get_participants_count_per_training
 from utils.texts_fr import *
 
+from services.dashboard_service import get_satisfaction_averages
+from services.training_service import get_all_trainings
+
 
 class Dashboard:
     def __init__(self, root):
@@ -39,3 +42,23 @@ class Dashboard:
         canvas = FigureCanvasTkAgg(fig, master=self.window)
         canvas.draw()
         canvas.get_tk_widget().pack(fill="both", expand=True)
+
+        # ===== Satisfaction Chart =====
+        trainings = get_all_trainings()
+
+        if trainings:
+            training_id = trainings[0][0]  # take first training
+
+            averages = get_satisfaction_averages(training_id)
+
+            labels = ["Environnement", "Formateur", "Objectifs", "Services"]
+            values = [v if v else 0 for v in averages]
+
+        fig2, ax2 = plt.subplots()
+        ax2.bar(labels, values)
+        ax2.set_title("Satisfaction moyenne")
+        ax2.set_ylim(0, 5)
+
+        canvas2 = FigureCanvasTkAgg(fig2, master=self.window)
+        canvas2.draw()
+        canvas2.get_tk_widget().pack(fill="both", expand=True)
