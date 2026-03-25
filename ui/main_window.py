@@ -5,7 +5,7 @@ from utils.security import check_admin_access
 from ui.attendance_management import AttendanceManagement
 
 from ui.attendance_management import AttendanceManagement
-
+from ui.dashboard import Dashboard
 
 class MainWindow:
     def __init__(self):
@@ -32,12 +32,19 @@ class MainWindow:
         tk.Button(self.root, text=BTN_SATISFACTION)\
             .pack(fill="x", padx=40, pady=5)
 
-        tk.Button(self.root, text=BTN_DASHBOARD)\
-            .pack(fill="x", padx=40, pady=5)
+        tk.Button(
+            self.root,
+            text=BTN_DASHBOARD,
+            command=lambda: self.open_dashboard()
+        ).pack(fill="x", padx=40, pady=5)
 
         tk.Button(self.root, text=BTN_EXIT,
                   command=self.root.quit)\
             .pack(fill="x", padx=40, pady=20)
+        
+    def open_dashboard(self):
+        if check_admin_access(self.root):
+            Dashboard(self.root)
 
     def run(self):
         self.root.mainloop()

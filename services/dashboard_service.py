@@ -1,0 +1,35 @@
+from database.db import get_connection
+
+
+def get_participants_count_per_training():
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT t.title, COUNT(DISTINCT a.participant_id)
+        FROM trainings t
+        LEFT JOIN attendance a ON t.id = a.training_id
+        GROUP BY t.id
+    """)
+
+    data = cursor.fetchall()
+    conn.close()
+    return data
+
+
+def get_attendance_stats(training_id, date):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT 
+            SUM(CASE WHEN present = 1 THEN 1 ELSE 0 END),
+            SUM(CASE WHEN present = 0 THEN 1 ELSE 0 END)
+        FROM attendance
+        WHERE training_id = ? AND date = ?
+    """, (training_id, date))
+
+    result = cursor.fetchone()
+    conn.close()
+
+    return result if result else (0, 0)
