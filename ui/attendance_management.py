@@ -4,6 +4,7 @@ from services.training_service import get_all_trainings
 from services.attendance_service import get_participants_by_training, save_attendance
 from utils.texts_fr import *
 from datetime import date
+from services.pdf_service import generate_attendance_pdf
 
 
 class AttendanceManagement:
@@ -52,6 +53,14 @@ class AttendanceManagement:
             command=self.save
         ).pack(pady=10)
 
+        tk.Button(
+            self.window,
+            text="Générer PDF",
+            bg="#1e90ff",
+            fg="white",
+            command=self.generate_pdf
+        ).pack(pady=5)
+
         self.load_participants(titles[0])
 
     def load_participants(self, selected_title):
@@ -74,6 +83,21 @@ class AttendanceManagement:
             cb.pack(anchor="w")
             self.check_vars[pid] = var
 
+    def generate_pdf(self):
+        participants = get_participants_by_training(self.current_training_id)
+
+        if not participants:
+            messagebox.showerror("Erreur", "Aucun participant trouvé.")
+            return
+
+        file_path = generate_attendance_pdf(
+            self.selected_training.get(),
+            self.selected_date.get(),
+            participants
+        )
+
+        messagebox.showinfo("Succès", f"PDF généré :\n{file_path}")
+    
     def save(self):
         for pid, var in self.check_vars.items():
             save_attendance(
