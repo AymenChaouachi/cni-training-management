@@ -1,66 +1,29 @@
-import sqlite3
-import os
-import sys
-
-
-def get_base_path():
-    """
-    Returns correct base path (works in dev and .exe)
-    """
-    if hasattr(sys, "_MEIPASS"):
-        # Running as .exe
-        return os.path.dirname(sys.executable)
-    else:
-        # Running in development
-        return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-
-def get_db_path():
-    base_path = get_base_path()
-
-    db_folder = os.path.join(base_path, "data")
-    os.makedirs(db_folder, exist_ok=True)
-
-    return os.path.join(db_folder, "cni.db")
-
-
-def get_schema_path():
-    import sys
-
-    if hasattr(sys, "_MEIPASS"):
-        # Running inside exe
-        base_path = sys._MEIPASS
-    else:
-        # Running in dev
-        base_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-    return os.path.join(base_path, "database", "schema.sql")
+from database.db import get_connection, get_schema_path
 
 
 def init_database():
-    db_path = get_db_path()
-    schema_path = get_schema_path()
-
-    conn = sqlite3.connect(db_path)
+    """
+    Creates all tables from schema.sql if they do not already exist.
+    Safe to call on every app startup.
+    """
+    conn = get_connection()
     cursor = conn.cursor()
 
-    # Check if tables already exist
+    # Check if the database has already been initialized
     cursor.execute("""
-        SELECT name FROM sqlite_master 
+        SELECT name FROM sqlite_master
         WHERE type='table' AND name='participants'
     """)
+    already_exists = cursor.fetchone() is not None
 
-    exists = cursor.fetchone()
-
-    if not exists:
+    if not already_exists:
+        schema_path = get_schema_path()
         with open(schema_path, "r", encoding="utf-8") as f:
             cursor.executescript(f.read())
-
         conn.commit()
-        print("Database created and initialized.")
-
+        print("Database initialized from schema.sql")
     else:
-        print("Database already exists. No initialization needed.")
+        print("Database already exists. Skipping initialization.")
 
     conn.close()
 

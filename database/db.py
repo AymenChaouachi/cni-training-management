@@ -5,31 +5,43 @@ import sys
 
 def get_base_path():
     """
-    Returns correct base path (works in dev and .exe)
+    Returns the correct base path whether running as .exe or in development.
     """
     if hasattr(sys, "_MEIPASS"):
-        # Running as .exe
+        # Running as a PyInstaller .exe
         return os.path.dirname(sys.executable)
     else:
-        # Running in development
+        # Running in development (this file is inside /database/, so go up one level)
         return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def get_db_path():
     """
-    Returns path to SQLite database
+    Returns the full path to the SQLite database file.
+    Creates the /data/ folder if it does not exist.
     """
-    base_path = get_base_path()
-
-    db_folder = os.path.join(base_path, "data")
+    db_folder = os.path.join(get_base_path(), "data")
     os.makedirs(db_folder, exist_ok=True)
-
     return os.path.join(db_folder, "cni.db")
+
+
+def get_schema_path():
+    """
+    Returns the full path to schema.sql.
+    Works both in development and inside a PyInstaller .exe.
+    """
+    if hasattr(sys, "_MEIPASS"):
+        base = sys._MEIPASS
+    else:
+        base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, "database", "schema.sql")
 
 
 def get_connection():
     """
-    Returns a database connection
+    Opens and returns a SQLite connection.
+    Enables foreign key enforcement on every connection.
     """
-    db_path = get_db_path()
-    return sqlite3.connect(db_path)
+    conn = sqlite3.connect(get_db_path())
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
