@@ -1,7 +1,5 @@
-import sqlite3
-import os
+from database.db import get_connection
 
-DB_PATH = os.path.join("data", "cni.db")
 
 trainings = [
     ("Inventaire Physique", "2026-01-02", "2026-01-31", "CNI Tunis", "Formateur CNI"),
@@ -9,10 +7,21 @@ trainings = [
     ("Audit Interne", "2026-03-05", "2026-03-07", "CNI Tunis", "Auditeur Senior")
 ]
 
+
 def seed_trainings():
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection()
     cursor = conn.cursor()
 
+    # ✅ Check if trainings already exist
+    cursor.execute("SELECT COUNT(*) FROM trainings")
+    count = cursor.fetchone()[0]
+
+    if count > 0:
+        print("Trainings already exist. Skipping seed.")
+        conn.close()
+        return
+
+    # ✅ Insert only if table is empty
     cursor.executemany("""
         INSERT INTO trainings (title, start_date, end_date, location, trainers)
         VALUES (?, ?, ?, ?, ?)
@@ -20,7 +29,9 @@ def seed_trainings():
 
     conn.commit()
     conn.close()
+
     print("Trainings inserted successfully.")
+
 
 if __name__ == "__main__":
     seed_trainings()

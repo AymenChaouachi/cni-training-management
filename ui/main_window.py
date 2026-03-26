@@ -7,6 +7,9 @@ from ui.attendance_management import AttendanceManagement
 from ui.attendance_management import AttendanceManagement
 from ui.dashboard import Dashboard
 from ui.satisfaction_form import SatisfactionForm
+from ui.add_training import AddTraining
+from ui.quick_attendance import QuickAttendance
+from ui.add_training_type import AddTrainingType
 
 class MainWindow:
     def __init__(self):
@@ -23,11 +26,29 @@ class MainWindow:
         tk.Button(self.root, text=BTN_REGISTER,
                   command=lambda: ParticipantForm(self.root))\
             .pack(fill="x", padx=40, pady=5)
+        
+        tk.Button(
+            self.root,
+            text="Présence (CIN)",
+            command=lambda: QuickAttendance(self.root)
+        ).pack(fill="x", padx=40, pady=5)
 
         tk.Button(
             self.root,
             text=BTN_ATTENDANCE,
             command=lambda: self.open_attendance()
+        ).pack(fill="x", padx=40, pady=5)
+
+        tk.Button(
+            self.root,
+            text="Ajouter formation",
+            command=lambda: AddTraining(self.root)
+        ).pack(fill="x", padx=40, pady=5)
+
+        tk.Button(
+            self.root,
+            text="Ajouter type formation",
+            command=lambda: AddTrainingType(self.root)
         ).pack(fill="x", padx=40, pady=5)
 
         tk.Button(

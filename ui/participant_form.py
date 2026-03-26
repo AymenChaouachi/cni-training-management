@@ -5,6 +5,7 @@ from services.participant_service import add_participant, cin_exists
 from database.db import get_connection
 from utils.validators import is_valid_cin, is_valid_email
 from utils.texts_fr import *
+from datetime import datetime
 
 
 class ParticipantForm:
@@ -82,10 +83,7 @@ class ParticipantForm:
             .grid(row=0, column=0, sticky="w", pady=5)
 
         if not self.trainings:
-            messagebox.showerror(
-                ERR_TITLE,
-                "Aucune formation disponible."
-            )
+            messagebox.showerror(ERR_TITLE, "Aucune formation disponible.")
             self.window.destroy()
             return
 
@@ -110,7 +108,7 @@ class ParticipantForm:
         self.update_training_info(titles[0])
 
         # ==========================
-        # FIXED BOTTOM ACTION BAR
+        # BUTTON
         # ==========================
         bottom_frame = tk.Frame(self.window, bd=1, relief="solid")
         bottom_frame.pack(side="bottom", fill="x", padx=10, pady=10)
@@ -138,8 +136,9 @@ class ParticipantForm:
             training_id, title, start_date, end_date, location, trainers = training
             if title == selected_title:
                 self.current_training_id = training_id
+                today = datetime.now().strftime("%Y-%m-%d")
                 info = (
-                    f"Dates : {start_date} → {end_date}\n"
+                    f"Aujourd'hui : {today}\n"
                     f"Lieu : {location}\n"
                     f"Formateur(s) : {trainers}"
                 )
@@ -177,12 +176,24 @@ class ParticipantForm:
 
         participant_id = add_participant(data)
 
+        # ✅ Use Python date (not SQLite)
+        today = datetime.now().strftime("%Y-%m-%d")
+
         conn = get_connection()
         cursor = conn.cursor()
+
+        # ✅ Prevent duplicate same-day attendance
         cursor.execute("""
-            INSERT INTO attendance (participant_id, training_id, date, present)
-            VALUES (?, ?, DATE('now'), 0)
-        """, (participant_id, self.current_training_id))
+            SELECT * FROM attendance
+            WHERE participant_id = ? AND training_id = ? AND date = ?
+        """, (participant_id, self.current_training_id, today))
+
+        if not cursor.fetchone():
+            cursor.execute("""
+                INSERT INTO attendance (participant_id, training_id, date, present)
+                VALUES (?, ?, ?, 1)
+            """, (participant_id, self.current_training_id, today))
+
         conn.commit()
         conn.close()
 
