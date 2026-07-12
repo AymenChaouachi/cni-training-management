@@ -23,18 +23,23 @@ class SatisfactionForm:
             font=("Arial", 14, "bold")
         ).pack(pady=10)
 
-        # Training selection
-        titles = sorted(set(t[1] for t in self.trainings))
-        self.selected_training.set(titles[0])
+        if not self.trainings:
+            messagebox.showerror("Erreur", "Aucune formation disponible.")
+            self.window.destroy()
+            return
+
+        # Training selection (label distinguishes sessions of the same type)
+        self.labels = [self._label(t) for t in self.trainings]
+        self.selected_training.set(self.labels[0])
 
         tk.Label(self.window, text=LBL_TRAINING).pack()
-        tk.OptionMenu(self.window, self.selected_training, *titles).pack(pady=5)
+        tk.OptionMenu(self.window, self.selected_training, *self.labels).pack(pady=5)
 
-        # Questions
-        self.environment = tk.IntVar()
-        self.trainer = tk.IntVar()
-        self.objectives = tk.IntVar()
-        self.services = tk.IntVar()
+        # Questions (-1 = not answered yet; 0 is a valid "Non satisfaisant" score)
+        self.environment = tk.IntVar(value=-1)
+        self.trainer = tk.IntVar(value=-1)
+        self.objectives = tk.IntVar(value=-1)
+        self.services = tk.IntVar(value=-1)
 
         self.create_question("Environnement de formation", self.environment)
         self.create_question("Qualité du formateur", self.trainer)
@@ -74,12 +79,22 @@ class SatisfactionForm:
                 value=value
             ).pack(anchor="w")
 
+    def _label(self, t):
+        # t = (id, title, start_date, end_date, location, trainers)
+        return f"{t[1]} — {t[2]}"
+
     def submit(self):
         if not self.selected_training.get():
             messagebox.showerror("Erreur", "Veuillez sélectionner une formation.")
             return
 
-        training_id = next(t[0] for t in self.trainings if t[1] == self.selected_training.get())
+        # All four questions must be answered
+        if -1 in (self.environment.get(), self.trainer.get(),
+                  self.objectives.get(), self.services.get()):
+            messagebox.showerror("Erreur", "Veuillez répondre à toutes les questions.")
+            return
+
+        training_id = next(t[0] for t in self.trainings if self._label(t) == self.selected_training.get())
 
         save_satisfaction(
             training_id,

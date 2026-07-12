@@ -6,8 +6,9 @@ def get_participants_count_per_training():
     cursor = conn.cursor()
 
     cursor.execute("""
-        SELECT t.title, COUNT(DISTINCT a.participant_id)
+        SELECT tt.title, COUNT(DISTINCT a.participant_id)
         FROM trainings t
+        JOIN training_types tt ON t.training_type_id = tt.id
         LEFT JOIN attendance a ON t.id = a.training_id
         GROUP BY t.id
     """)

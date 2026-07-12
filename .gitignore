@@ -5,6 +5,9 @@ __pycache__/
 # Database
 data/*.db
 
+# Generated PDFs / certificates
+output/
+
 # VS Code
 .vscode/
 

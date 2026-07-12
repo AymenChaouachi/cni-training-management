@@ -60,13 +60,16 @@ class AddTraining:
 
     def save_training(self):
         selected_title = self.selected_type.get()
-        location = self.location_entry.get()
-        trainer = self.trainer_entry.get()
+        location = self.location_entry.get().strip()
+        trainer = self.trainer_entry.get().strip()
+        duration_text = self.duration_entry.get().strip()
 
-        # Get training_type_id + duration
+        if not location or not trainer:
+            messagebox.showerror("Erreur", "Veuillez remplir le lieu et les formateurs.")
+            return
+
+        # Get training_type_id
         training_type_id = None
-        duration = None
-
         for t in self.training_types:
             if t[1] == selected_title:
                 training_type_id = t[0]
@@ -75,11 +78,22 @@ class AddTraining:
         conn = get_connection()
         cursor = conn.cursor()
 
-        cursor.execute("SELECT duration FROM training_types WHERE id = ?", (training_type_id,))
-        duration = cursor.fetchone()[0]
+        # Duration: use the value entered for this session; fall back to the
+        # training type's default duration when the field is left empty.
+        if duration_text:
+            try:
+                duration = int(duration_text)
+                if duration <= 0:
+                    raise ValueError
+            except ValueError:
+                messagebox.showerror("Erreur", "Durée invalide")
+                conn.close()
+                return
+        else:
+            cursor.execute("SELECT duration FROM training_types WHERE id = ?", (training_type_id,))
+            duration = cursor.fetchone()[0]
 
         # Auto dates
-        from datetime import datetime, timedelta
         start_date = datetime.now()
         end_date = start_date + timedelta(days=duration - 1)
 

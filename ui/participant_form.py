@@ -87,13 +87,13 @@ class ParticipantForm:
             self.window.destroy()
             return
 
-        titles = sorted(set(t[1] for t in self.trainings))
-        self.selected_training.set(titles[0])
+        labels = [self._label(t) for t in self.trainings]
+        self.selected_training.set(labels[0])
 
         tk.OptionMenu(
             training_frame,
             self.selected_training,
-            *titles,
+            *labels,
             command=self.update_training_info
         ).grid(row=0, column=1, sticky="w")
 
@@ -105,7 +105,7 @@ class ParticipantForm:
         )
         self.training_info.grid(row=1, column=1, sticky="w", pady=5)
 
-        self.update_training_info(titles[0])
+        self.update_training_info(labels[0])
 
         # ==========================
         # BUTTON
@@ -131,10 +131,14 @@ class ParticipantForm:
         entry.grid(row=row, column=1, pady=4)
         self.entries[key] = entry
 
-    def update_training_info(self, selected_title):
+    def _label(self, t):
+        # t = (id, title, start_date, end_date, location, trainers)
+        return f"{t[1]} — {t[2]}"
+
+    def update_training_info(self, selected_label):
         for training in self.trainings:
             training_id, title, start_date, end_date, location, trainers = training
-            if title == selected_title:
+            if self._label(training) == selected_label:
                 self.current_training_id = training_id
                 today = datetime.now().strftime("%Y-%m-%d")
                 info = (
@@ -158,7 +162,8 @@ class ParticipantForm:
             self.entries["service"].get().strip()
         )
 
-        if "" in data[:7]:
+        # Required: all fields except service (index 8). Enterprise (7) is mandatory.
+        if "" in data[:8]:
             messagebox.showerror(ERR_TITLE, MSG_REQUIRED_FIELDS)
             return
 

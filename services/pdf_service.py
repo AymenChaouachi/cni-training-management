@@ -2,16 +2,18 @@ from reportlab.lib.pagesizes import A4
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet
+from database.db import get_base_path
 import os
 
 
 def generate_attendance_pdf(training_title, date, participants):
-    os.makedirs("output", exist_ok=True)
+    output_dir = os.path.join(get_base_path(), "output")
+    os.makedirs(output_dir, exist_ok=True)
 
     # Clean filename (avoid spaces issues)
     safe_title = training_title.replace(" ", "_")
 
-    file_path = f"output/attendance_{safe_title}_{date}.pdf"
+    file_path = os.path.join(output_dir, f"attendance_{safe_title}_{date}.pdf")
 
     doc = SimpleDocTemplate(file_path, pagesize=A4)
     elements = []

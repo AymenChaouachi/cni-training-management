@@ -3,8 +3,6 @@ import tkinter as tk
 from ui.participant_form import ParticipantForm
 from utils.security import check_admin_access
 from ui.attendance_management import AttendanceManagement
-
-from ui.attendance_management import AttendanceManagement
 from ui.dashboard import Dashboard
 from ui.satisfaction_form import SatisfactionForm
 from ui.add_training import AddTraining

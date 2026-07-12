@@ -1,5 +1,6 @@
 import tkinter as tk
 from tkinter import messagebox
+import sqlite3
 from database.db import get_connection
 
 
@@ -50,7 +51,7 @@ class AddTrainingType:
                 INSERT INTO training_types (title, duration)
                 VALUES (?, ?)
             """, (title, duration))
-        except:
+        except sqlite3.IntegrityError:
             messagebox.showerror("Erreur", "Formation déjà existante")
             conn.close()
             return

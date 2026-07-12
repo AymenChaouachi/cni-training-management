@@ -23,15 +23,20 @@ class AttendanceManagement:
     def build_ui(self):
         tk.Label(self.window, text=BTN_ATTENDANCE, font=("Arial", 14, "bold")).pack(pady=10)
 
-        # Training selection
-        titles = [t[1] for t in self.trainings]
-        self.selected_training.set(titles[0])
+        # Training selection (label distinguishes sessions of the same type)
+        if not self.trainings:
+            messagebox.showerror(ERR_TITLE, "Aucune formation disponible.")
+            self.window.destroy()
+            return
+
+        labels = [self._label(t) for t in self.trainings]
+        self.selected_training.set(labels[0])
 
         tk.Label(self.window, text=LBL_TRAINING).pack()
         tk.OptionMenu(
             self.window,
             self.selected_training,
-            *titles,
+            *labels,
             command=self.load_participants
         ).pack()
 
@@ -70,19 +75,25 @@ class AttendanceManagement:
             command=self.generate_certificates
         ).pack(pady=5)
 
-        self.load_participants(titles[0])
+        self.load_participants(labels[0])
 
-    def load_participants(self, selected_title):
+    def _label(self, t):
+        # t = (id, title, start_date, end_date, location, trainers)
+        return f"{t[1]} — {t[2]}"
+
+    def load_participants(self, selected_label):
         for widget in self.list_frame.winfo_children():
             widget.destroy()
 
-        training_id = next(t[0] for t in self.trainings if t[1] == selected_title)
+        training = next(t for t in self.trainings if self._label(t) == selected_label)
+        training_id = training[0]
         participants = get_participants_by_training(training_id)
 
         self.check_vars.clear()
         self.current_training_id = training_id
+        self.current_training_title = training[1]
 
-        for pid, fn, ln in participants:
+        for pid, fn, ln, fn_ar, ln_ar in participants:
             var = tk.IntVar()
             cb = tk.Checkbutton(
                 self.list_frame,
@@ -100,7 +111,7 @@ class AttendanceManagement:
             return
 
         file_path = generate_attendance_pdf(
-            self.selected_training.get(),
+            self.current_training_title,
             self.selected_date.get(),
             participants
         )
@@ -114,7 +125,7 @@ class AttendanceManagement:
         for p in participants:
             generate_certificate(
                 p,
-                self.selected_training.get(),
+                self.current_training_title,
                 self.selected_date.get()
             )
 

@@ -42,17 +42,19 @@ class Dashboard:
         canvas = FigureCanvasTkAgg(fig, master=self.window)
         canvas.draw()
         canvas.get_tk_widget().pack(fill="both", expand=True)
+        plt.close(fig)  # remove from pyplot's global registry (avoids leak)
 
         # ===== Satisfaction Chart =====
         trainings = get_all_trainings()
 
-        if trainings:
-            training_id = trainings[0][0]  # take first training
+        if not trainings:
+            return
 
-            averages = get_satisfaction_averages(training_id)
+        training_id = trainings[0][0]  # take first training
+        averages = get_satisfaction_averages(training_id)
 
-            labels = ["Environnement", "Formateur", "Objectifs", "Services"]
-            values = [v if v else 0 for v in averages]
+        labels = ["Environnement", "Formateur", "Objectifs", "Services"]
+        values = [v if v else 0 for v in averages]
 
         fig2, ax2 = plt.subplots()
         ax2.bar(labels, values)
@@ -62,3 +64,4 @@ class Dashboard:
         canvas2 = FigureCanvasTkAgg(fig2, master=self.window)
         canvas2.draw()
         canvas2.get_tk_widget().pack(fill="both", expand=True)
+        plt.close(fig2)

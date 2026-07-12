@@ -48,8 +48,10 @@ class QuickAttendance:
 
         # 2️⃣ Find active training
         cursor.execute("""
-            SELECT id, title FROM trainings
-            WHERE start_date <= ? AND end_date >= ?
+            SELECT t.id, tt.title
+            FROM trainings t
+            JOIN training_types tt ON t.training_type_id = tt.id
+            WHERE t.start_date <= ? AND t.end_date >= ?
         """, (today, today))
 
         training = cursor.fetchone()
