@@ -1,11 +1,17 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+from PyInstaller.utils.hooks import collect_data_files
+
+# arabic_reshaper ships a default-config.ini that must be bundled, otherwise
+# reshaping fails at runtime inside the packaged exe.
+datas = [('database', 'database')]
+datas += collect_data_files('arabic_reshaper')
 
 a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[('database', 'database')],
+    datas=datas,
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

@@ -1,3 +1,5 @@
 reportlab
 matplotlib
 pyinstaller
+arabic-reshaper
+python-bidi
